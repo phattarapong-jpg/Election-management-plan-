@@ -92,6 +92,18 @@ table.lst tr:hover td{background:#f8fafd}
 @keyframes ld{from{background-position:-50% 0}to{background-position:150% 0}}
 #toast{position:fixed;bottom:20px;right:20px;color:#fff;padding:10px 16px;border-radius:10px;z-index:100;box-shadow:0 8px 24px #0003;max-width:360px}
 
+/* ===== แดชบอร์ด ===== */
+.only-print{display:none}
+.dsec{margin-bottom:18px}
+.dsec h3{font-size:15px;color:var(--navy);margin:0 0 8px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+.bars{display:flex;gap:6px;align-items:flex-end;height:130px;padding-top:8px}
+.bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:11px;color:var(--muted)}
+.bar i{display:block;width:100%;background:var(--pri2);border-radius:4px 4px 0 0;min-height:2px}
+.bar b{color:var(--navy);font-size:12px}
+.bar.now i{background:#f4b400}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.b-soon{background:#ffedd5;color:#9a3412}.b-now{background:#fecaca;color:#7f1d1d}
+.nx{font-size:12px;color:#4b5563}
 /* ===== ส่วนที่ B: สไตล์รายงาน ===== */
 #report .rpt-head .rpt-title{margin:2px 0 0}
 #report .rpt-head .rpt-sub{margin:0;font-size:14px;line-height:1.35}
@@ -122,7 +134,14 @@ table.cal td.nb{border:0}
   .noprint{display:none!important}
   .wrap{max-width:none!important;width:auto!important;padding:0!important;margin:0!important}
   .card{box-shadow:none!important;padding:0!important;margin:0!important;border:0!important}
-  #pane-plan{display:block!important}
+  #pane-plan.on{display:block!important}
+  .only-print{display:block!important}
+  #dashReport table.lst{font-size:11px}
+  #dashReport table.lst th,#dashReport table.lst td{border:1px solid #666;padding:3px 5px}
+  #dashReport table.lst tr{break-inside:avoid;page-break-inside:avoid}
+  #dashReport .stat{border:1px solid #666;box-shadow:none}
+  #dashReport .dsec{break-inside:avoid;page-break-inside:avoid}
+  #pane-dash .card{border:0!important}
   #report{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
   .portrait-section{margin-top:0}
   table.sum{font-size:12px}
@@ -175,14 +194,28 @@ table.cal td.nb{border:0}
 
 <div class="wrap">
   <nav class="tabs noprint">
-    <button class="tab on" data-t="plan" onclick="showTab('plan')">📝 วางแผนการจัดการเลือกตั้ง</button>
+    <button class="tab on" data-t="dash" onclick="showTab('dash')">📊 แดชบอร์ด</button>
+    <button class="tab" data-t="plan" onclick="showTab('plan')">📝 วางแผนการจัดการเลือกตั้ง</button>
     <button class="tab" data-t="list" onclick="showTab('list')">📂 รายการที่บันทึก</button>
     <button class="tab admin-only hide" data-t="log" onclick="showTab('log')">🕘 บันทึกกิจกรรม</button>
     <button class="tab admin-only hide" data-t="users" onclick="showTab('users')">👥 จัดการผู้ใช้</button>
   </nav>
 
+  <!-- แท็บ: แดชบอร์ด -->
+  <section id="pane-dash" class="pane on">
+    <div class="card noprint">
+      <div class="toolbar" style="margin:0">
+        <h2 style="margin:0;flex:1">📊 แดชบอร์ดสรุปผลการจัดทำแผน</h2>
+        <select id="fy_sel" onchange="renderDash()"></select>
+        <button class="o sm" onclick="loadList(renderDash)">⟳ รีเฟรช</button>
+        <button class="n" onclick="window.print()">🖨️ พิมพ์รายงาน</button>
+      </div>
+    </div>
+    <div class="card" id="dashReport"></div>
+  </section>
+
   <!-- แท็บ: วางแผน -->
-  <section id="pane-plan" class="pane on">
+  <section id="pane-plan" class="pane">
     <div class="card noprint">
       <h2>📝 กรอกข้อมูลการเลือกตั้ง</h2>
       <div id="editing" class="editing"></div>
@@ -486,14 +519,14 @@ function enterApp(u){
 ME=u;$('loginView').classList.add('hide');$('appView').classList.remove('hide');
 $('meChip').innerHTML=`👤 ${esc(u.name||u.username)} · <b>${esc(u.roleTh)}</b>`;
 document.querySelectorAll('.admin-only').forEach(x=>x.classList.toggle('hide',u.role!=='admin'));
-showTab('plan');loadList();updateEditBanner();
+showTab('dash');updateEditBanner();
 }
 function doLogout(){if(!confirm('ออกจากระบบ?'))return;api('apiLogout',[],()=>showLogin(''),()=>showLogin(''))}
 function showTab(t){
 if((t==='users'||t==='log')&&(!ME||ME.role!=='admin'))return;
 document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
 document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('on',x.id==='pane-'+t));
-if(t==='list')loadList();if(t==='log')loadLogs();if(t==='users')loadUsers();
+if(t==='dash')loadList(renderDash);if(t==='list')loadList();if(t==='log')loadLogs();if(t==='users')loadUsers();
 }
 function openPlan(id){$('plans').value=id;showTab('plan');doLoad();window.scrollTo(0,0)}
 function delPlan(id){$('plans').value=id;doDelete()}
@@ -557,6 +590,86 @@ const a=$('pw_old').value,b=$('pw_new').value,c=$('pw_new2').value;
 const err=m=>$('pw_msg').innerHTML=`<div class="warn" style="background:#f8d7da">${esc(m)}</div>`;
 if(!a||!b)return err('กรุณากรอกให้ครบ');if(b.length<6)return err('รหัสผ่านใหม่ต้องยาวอย่างน้อย 6 ตัวอักษร');if(b!==c)return err('ยืนยันรหัสผ่านไม่ตรงกัน');
 api('apiChangePassword',[a,b],()=>{closePw();toast('เปลี่ยนรหัสผ่านเรียบร้อย')},e=>err(e.message));
+}
+
+
+/* ===== แดชบอร์ดสรุปผลประจำปีงบประมาณ ===== */
+const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+// ปีงบประมาณ (พ.ศ.): 1 ต.ค. – 30 ก.ย.  เช่น 1 ต.ค. 2568 – 30 ก.ย. 2569 = ปีงบประมาณ 2569
+const fyOf=s=>{const a=s.split('-').map(Number);return (a[1]>=10?a[0]+1:a[0])+543};
+const planDate=p=>p.election||p.expiry||'';
+function nextStep(p,today){
+  if(!p.nextLabel)return '<span class="nx">ครบทุกขั้นตอนแล้ว</span>';
+  const ongoing=p.nextStart<=today&&today<=p.nextEnd;
+  const d=p.nextEnd!==p.nextStart?fmt(p.nextStart,true)+' – '+fmt(p.nextEnd,true):fmt(p.nextStart,true);
+  return `<b>${esc(d)}</b>${ongoing?' <span class="badge b-soon">กำลังดำเนินการ</span>':''}<div class="nx">${esc(p.nextLabel)}</div>`;
+}
+function renderDash(){
+  if(!ME)return;
+  const today=todayISO(), curFY=fyOf(today);
+  const dated=PLANS.filter(p=>planDate(p));
+  const fys=[...new Set(dated.map(p=>fyOf(planDate(p))).concat([curFY]))].sort((a,b)=>b-a);
+  const sel=$('fy_sel');
+  const fy=fys.includes(+sel.value)?+sel.value:curFY;
+  sel.innerHTML=fys.map(y=>`<option value="${y}"${y===fy?' selected':''}>ปีงบประมาณ ${y}${y===curFY?' (ปัจจุบัน)':''}</option>`).join('');
+
+  const inFY=dated.filter(p=>fyOf(planDate(p))===fy).sort((a,b)=>planDate(a)<planDate(b)?-1:1);
+  const isDone=p=>p.election&&p.election<today;
+  const done=inFY.filter(isDone).length;
+  const up=inFY.filter(p=>p.election&&p.election>=today).length;
+  const soon=PLANS.filter(p=>p.election&&p.election>=today&&diff(p.election,today)<=30).length;
+
+  // ตามกรณีการเลือกตั้ง
+  const byCase={};
+  inFY.forEach(p=>{const c=byCase[p.caseType]||(byCase[p.caseType]={n:0,d:0,u:0});c.n++;isDone(p)?c.d++:c.u++});
+  const caseRows=Object.keys(byCase).map(k=>`<tr><td>${esc(k)}</td><td style="text-align:center">${byCase[k].n}</td><td style="text-align:center">${byCase[k].d}</td><td style="text-align:center">${byCase[k].u}</td></tr>`).join('')
+    ||'<tr><td colspan="4" class="empty">ไม่มีข้อมูล</td></tr>';
+
+  // รายเดือน (ต.ค. → ก.ย.)
+  const months=[10,11,12,1,2,3,4,5,6,7,8,9], cnt={};
+  inFY.forEach(p=>{const k=+planDate(p).slice(5,7);cnt[k]=(cnt[k]||0)+1});
+  const mx=Math.max(1,...months.map(m=>cnt[m]||0)), curM=+today.slice(5,7);
+  const bars=months.map(m=>{const n=cnt[m]||0,ce=(m>=10?fy-1:fy)-543;
+    return `<div class="bar${fyOf(today)===fy&&m===curM?' now':''}"><b>${n||''}</b><i style="height:${Math.round(n/mx*90)}%"></i><span>${MS[m-1]}</span><span>${String(ce+543).slice(2)}</span></div>`}).join('');
+
+  // การเลือกตั้งที่ใกล้ถึง (ทุกปีงบประมาณ นับจากวันนี้)
+  const upc=PLANS.filter(p=>p.election&&p.election>=today).sort((a,b)=>a.election<b.election?-1:1);
+  const upRows=upc.length?upc.map((p,i)=>{
+    const n=diff(p.election,today);
+    const bc=n===0?'b-now':n<=30?'b-soon':'b-add';
+    return `<tr><td>${i+1}</td><td><b>${esc(p.name)}</b><div class="nx">${esc(p.caseType)}</div></td>
+<td style="white-space:nowrap">${DL[P(p.election).getUTCDay()]}ที่ ${fmt(p.election)}</td>
+<td style="white-space:nowrap"><span class="badge ${bc}">${n===0?'วันนี้':'อีก '+n+' วัน'}</span></td>
+<td>${nextStep(p,today)}</td></tr>`}).join('')
+    :'<tr><td colspan="5" class="empty">ไม่มีการเลือกตั้งที่กำลังจะถึง</td></tr>';
+
+  // รายการทั้งปีงบประมาณ
+  const allRows=inFY.length?inFY.map((p,i)=>{
+    const n=p.election?diff(p.election,today):null;
+    const st=!p.election?'-':n<0?'ดำเนินการแล้ว':n===0?'วันเลือกตั้งวันนี้':'กำลังจะถึง (อีก '+n+' วัน)';
+    return `<tr><td>${i+1}</td><td>${esc(p.name)}</td><td>${esc(p.caseType)}</td>
+<td style="white-space:nowrap">${p.expiry?fmt(p.expiry,true):'-'}</td>
+<td style="white-space:nowrap">${p.election?fmt(p.election,true):'-'}</td><td>${st}</td><td>${esc(p.ownerName||'-')}</td></tr>`}).join('')
+    :'<tr><td colspan="7" class="empty">ยังไม่มีแผนในปีงบประมาณนี้</td></tr>';
+
+  $('dashReport').innerHTML=
+   `<div class="only-print">${rptHead('รายงานสรุปผลการจัดทำแผนการจัดการเลือกตั้ง','ปีงบประมาณ '+fy+' ('+fmt(((fy-543)-1)+'-10-01')+' – '+fmt((fy-543)+'-09-30')+')','ข้อมูล ณ วันที่ '+fmt(today))}</div>
+   <div class="stats dsec">
+     <div class="stat"><b>${inFY.length}</b><span>แผนทั้งหมด ปีงบประมาณ ${fy}</span></div>
+     <div class="stat"><b>${done}</b><span>เลือกตั้งแล้ว</span></div>
+     <div class="stat"><b>${up}</b><span>ยังมาไม่ถึง</span></div>
+     <div class="stat"><b>${soon}</b><span>ภายใน 30 วันข้างหน้า</span></div>
+   </div>
+   <div class="dsec"><h3>⏰ การเลือกตั้งที่ใกล้จะถึง</h3>
+     <div class="tw"><table class="lst"><tr><th>#</th><th>หน่วยงาน / กรณี</th><th>วันเลือกตั้ง</th><th>เหลือเวลา</th><th>ขั้นตอนถัดไปตามแผน</th></tr>${upRows}</table></div></div>
+   <div class="two dsec">
+     <div><h3>📅 จำนวนการเลือกตั้งรายเดือน</h3><div class="bars">${bars}</div></div>
+     <div><h3>🗂️ แยกตามกรณีการเลือกตั้ง</h3>
+       <table class="lst"><tr><th>กรณี</th><th>ทั้งหมด</th><th>เสร็จแล้ว</th><th>ยังไม่ถึง</th></tr>${caseRows}</table></div>
+   </div>
+   <div class="dsec"><h3>📋 รายการแผนประจำปีงบประมาณ ${fy}</h3>
+     <div class="tw"><table class="lst"><tr><th>#</th><th>หน่วยงาน</th><th>กรณี</th><th>วันสิ้นสภาพ</th><th>วันเลือกตั้ง</th><th>สถานะ</th><th>ผู้บันทึก</th></tr>${allRows}</table></div></div>
+   <div class="only-print hint" style="text-align:right">พิมพ์โดย ${esc(ME.name||ME.username)} จากระบบแผนการจัดการเลือกตั้ง</div>`;
 }
 
 /* ===== ส่วนที่ H: สร้างรายงาน (ตารางสรุป + ปฏิทินรายสัปดาห์) ===== */
