@@ -22,7 +22,7 @@ body{font-family:'Sarabun',sans-serif;margin:0;background:var(--bg);color:#1f293
 h2{margin:0 0 12px;font-size:18px;color:var(--navy);display:flex;align-items:center;gap:8px}
 h3.sec{font-size:14px;color:var(--pri);margin:18px 0 10px;padding-bottom:6px;border-bottom:1px dashed var(--line)}
 h3.sec:first-of-type{margin-top:4px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px 18px}
 label{display:block;font-weight:600;margin-bottom:4px;font-size:13px;color:#374151}
 input,select{padding:7px 9px;border:1px solid #cfd6e3;border-radius:7px;font-family:inherit;font-size:14px;background:#fff;transition:.15s}
 input:focus,select:focus{outline:none;border-color:var(--pri2);box-shadow:0 0 0 3px #2f6fd626}
@@ -69,7 +69,8 @@ table.sum tr{break-inside:avoid;page-break-inside:avoid}
 .tw{overflow-x:auto}
 table.lst{width:100%;border-collapse:collapse;font-size:13px}
 table.lst th{background:#f1f5fb;text-align:left;padding:8px;border-bottom:2px solid var(--line);white-space:nowrap}
-table.lst td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.lst td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
+table.lst td.wr{white-space:normal;min-width:220px}
 table.lst tr:hover td{background:#f8fafd}
 .empty{text-align:center;color:var(--muted);padding:22px!important}
 .badge{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:600;background:#e5e7eb;color:#374151;white-space:nowrap}
@@ -79,7 +80,7 @@ table.lst tr:hover td{background:#f8fafd}
 .b-off{background:#f3f4f6;color:#9ca3af}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .toolbar input[type=text]{flex:1;min-width:200px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin-bottom:14px}
 .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;border-left:4px solid var(--pri)}
 .stat b{display:block;font-size:24px;color:var(--pri)}.stat span{color:var(--muted);font-size:12px}
 .overlay{position:fixed;inset:0;background:linear-gradient(135deg,var(--navy),var(--pri2));display:grid;place-items:center;z-index:50;padding:16px}
@@ -101,7 +102,7 @@ table.lst tr:hover td{background:#f8fafd}
 .bar i{display:block;width:100%;background:var(--pri2);border-radius:4px 4px 0 0;min-height:2px}
 .bar b{color:var(--navy);font-size:12px}
 .bar.now i{background:#f4b400}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:18px}
 .b-soon{background:#ffedd5;color:#9a3412}.b-now{background:#fecaca;color:#7f1d1d}
 .nx{font-size:12px;color:#4b5563}
 /* ===== ส่วนที่ B: สไตล์รายงาน ===== */
@@ -125,6 +126,47 @@ table.cal td.ev{font-size:11px;line-height:1;padding:0}
 .ev.g,.ev.a{color:#7f8c8d}.ev.b{color:#1f5fbf}.ev.c{color:#2e8b57}.ev.d{color:#8e44ad}.ev.e{color:#d35400}
 .rng{display:flex;align-items:center}.rng i{flex:1;height:2px;background:currentColor}
 table.cal td.nb{border:0}
+
+/* ===== Responsive (เฉพาะหน้าจอ ไม่กระทบการพิมพ์) ===== */
+@media screen{
+  img{max-width:100%}
+  #report{overflow-x:auto}
+  #report table.cal{min-width:780px}
+  #report table.sum{min-width:560px}
+  .tw{-webkit-overflow-scrolling:touch}
+}
+@media screen and (max-width:900px){
+  .wrap{padding:12px}
+  .topbar .in{padding:10px 12px;gap:10px}
+  .me{margin-left:0;width:100%}
+  .ttl b{font-size:15px}
+}
+@media screen and (max-width:720px){
+  body{font-size:15px}
+  .wrap{padding:8px}
+  .card{padding:14px;border-radius:10px}
+  h2{font-size:16px}
+  input,select{font-size:16px}           /* กัน iOS ซูมเองเมื่อแตะช่องกรอก */
+  .dt input{width:84px}
+  .actions button,.toolbar button{flex:1 1 auto}
+  .toolbar input[type=text]{min-width:0;flex:1 1 100%}
+  .tab{padding:9px 12px}
+  .box{padding:20px}
+  #toast{left:12px;right:12px;bottom:12px;max-width:none}
+  .bars{gap:3px;height:110px}
+  .bar{font-size:9px}
+  .editing{font-size:12px}
+  /* ตารางรายการแปลงเป็นการ์ดต่อแถว */
+  table.lst.stack,table.lst.stack tbody{display:block;width:100%}
+  table.lst.stack tr.hd{display:none}
+  table.lst.stack tr{display:block;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:6px 12px;background:#fff}
+  table.lst.stack tr:hover td{background:none}
+  table.lst.stack td{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border:0;padding:5px 0;white-space:normal!important;text-align:right;min-width:0!important}
+  table.lst.stack td::before{content:attr(data-label);font-weight:600;color:var(--muted);text-align:left;flex:none}
+  table.lst.stack td>*{min-width:0}
+  table.lst.stack td.empty{display:block;text-align:center}
+  table.lst.stack td.empty::before{content:none}
+}
 /* ===== ส่วนที่ C: พิมพ์ (หน้า 1 แนวตั้ง / หน้าถัดไปแนวนอน) ===== */
 @page{size:A4 portrait;margin:10mm 10mm 12mm}
 @page landscape{size:A4 landscape;margin:8mm 10mm}
@@ -145,6 +187,8 @@ table.cal td.nb{border:0}
   #report{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
   .portrait-section{margin-top:0}
   table.sum{font-size:12px}
+  #report{overflow:visible!important}
+  #report table.cal,#report table.sum{min-width:0!important}
   .landscape-section{page:landscape;break-before:page;page-break-before:always;margin-top:0}
   table.cal{break-inside:avoid;page-break-inside:avoid;margin-bottom:10px}
   .cal td.txt{white-space:normal;overflow:hidden;word-break:break-word;line-height:1.15;height:auto}
@@ -266,7 +310,7 @@ table.cal td.nb{border:0}
 
     <div class="card noprint">
       <h2>📂 เปิดรายการที่บันทึกไว้</h2>
-      <select id="plans" style="min-width:320px;max-width:100%"></select>
+      <select id="plans" style="width:100%;max-width:480px"></select>
       <button onclick="doLoad()">เปิด</button><button class="r" onclick="doDelete()">ลบ</button>
     </div>
 
@@ -430,6 +474,14 @@ $('electionPreview').innerHTML=msg;
 }
 
 /* ===== ส่วนที่ G: เรียก Apps Script ผ่าน fetch ===== */
+/* ตารางรายการ: ใส่ป้ายหัวคอลัมน์ให้แต่ละเซลล์ เพื่อแสดงเป็นการ์ดบนมือถือ */
+function labelize(t){
+  if(!t)return;t.classList.add('stack');let heads=[];
+  Array.from(t.rows).forEach(r=>{
+    if(r.querySelector('th')){r.classList.add('hd');heads=Array.from(r.cells).map(c=>c.textContent.trim());return}
+    Array.from(r.cells).forEach((c,i)=>c.setAttribute('data-label',heads[i]||''));
+  });
+}
 function busy(on){busyN=Math.max(0,busyN+(on?1:-1));$('busy').classList.toggle('hide',busyN===0)}
 function toast(m,err){const t=$('toast');t.textContent=cleanErr(m);t.style.background=err?'#c0392b':'#16325c';t.classList.remove('hide');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.add('hide'),3500)}
 
@@ -539,11 +591,12 @@ $('st_up').textContent=PLANS.filter(p=>p.election&&p.election>=today).length;
 $('st_users').textContent=new Set(PLANS.map(p=>p.owner).filter(Boolean)).size;
 const l=PLANS.filter(p=>(!mine||p.owner===ME.username)&&(!q||(p.name+' '+p.caseType+' '+p.ownerName).toLowerCase().includes(q)));
 $('tbl_plans').innerHTML='<tr><th>#</th><th>หน่วยงาน</th><th>กรณี</th><th>วันเลือกตั้ง</th><th>ผู้บันทึก</th><th>แก้ไขล่าสุด</th><th>จัดการ</th></tr>'+
-(l.length?l.map((p,i)=>`<tr><td>${i+1}</td><td><b>${esc(p.name)}</b></td><td>${esc(p.caseType)}</td>
+(l.length?l.map((p,i)=>`<tr><td>${i+1}</td><td class="wr"><b>${esc(p.name)}</b></td><td>${esc(p.caseType)}</td>
 <td style="white-space:nowrap">${p.election?fmt(p.election):'-'}${p.election&&p.election>=today?' <span class="badge b-add">กำลังจะถึง</span>':''}</td>
 <td>${esc(p.ownerName||'-')}</td><td>${esc(p.editorName||'-')}<div class="hint">${dt(p.updated)}</div></td>
 <td style="white-space:nowrap"><button class="sm" onclick="openPlan('${esc(p.id)}')">เปิด</button>${p.canDelete?`<button class="sm r" onclick="delPlan('${esc(p.id)}')">ลบ</button>`:''}</td></tr>`).join('')
 :'<tr><td colspan="7" class="empty">ไม่พบรายการ</td></tr>');
+labelize($('tbl_plans'));
 }
 function actCls(a){return /ไม่สำเร็จ/.test(a)?'b-fail':/ลบ/.test(a)?'b-del':/แก้ไข|เปลี่ยน/.test(a)?'b-edit':/เพิ่ม/.test(a)?'b-add':/เปิดดู/.test(a)?'b-view':/ออกจาก/.test(a)?'b-out':/เข้าสู่/.test(a)?'b-in':''}
 function loadLogs(){api('apiListLogs',[],l=>{LOGS=l;
@@ -555,8 +608,9 @@ const q=$('q_log').value.trim().toLowerCase(),fa=$('f_act').value;
 const l=LOGS.filter(x=>(!fa||x.action===fa)&&(!q||(x.username+' '+x.name+' '+x.detail).toLowerCase().includes(q)));
 $('tbl_log').innerHTML='<tr><th>เวลา</th><th>ผู้ใช้</th><th>บทบาท</th><th>การดำเนินการ</th><th>รายละเอียด</th></tr>'+
 (l.length?l.map(x=>`<tr><td style="white-space:nowrap">${esc(fmtTs(x.time))}</td><td><b>${esc(x.name)}</b><div class="hint">${esc(x.username)}</div></td>
-<td>${esc(x.role)}</td><td><span class="badge ${actCls(x.action)}">${esc(x.action)}</span></td><td>${esc(x.detail)}</td></tr>`).join('')
+<td>${esc(x.role)}</td><td><span class="badge ${actCls(x.action)}">${esc(x.action)}</span></td><td class="wr">${esc(x.detail)}</td></tr>`).join('')
 :'<tr><td colspan="5" class="empty">ยังไม่มีบันทึกกิจกรรม</td></tr>');
+labelize($('tbl_log'));
 }
 function loadUsers(){api('apiListUsers',[],l=>{USERS=l;renderUsers()})}
 function renderUsers(){
@@ -566,6 +620,7 @@ USERS.map(u=>`<tr><td><b>${esc(u.username)}</b></td><td>${esc(u.name)}</td>
 <td><span class="badge ${u.status==='active'?'b-in':'b-off'}">${u.status==='active'?'ใช้งาน':'ระงับ'}</span></td>
 <td>${esc(fmtTs(u.lastLogin))}</td>
 <td style="white-space:nowrap"><button class="sm" onclick="editUser('${esc(u.username)}')">แก้ไข</button>${u.username!==ME.username?`<button class="sm r" onclick="delUser('${esc(u.username)}')">ลบ</button>`:''}</td></tr>`).join('');
+labelize($('tbl_users'));
 }
 function editUser(un){
 const u=USERS.find(x=>x.username===un);if(!u)return;
@@ -637,17 +692,17 @@ function renderDash(){
   const upRows=upc.length?upc.map((p,i)=>{
     const n=diff(p.election,today);
     const bc=n===0?'b-now':n<=30?'b-soon':'b-add';
-    return `<tr><td>${i+1}</td><td><b>${esc(p.name)}</b><div class="nx">${esc(p.caseType)}</div></td>
+    return `<tr><td>${i+1}</td><td class="wr"><b>${esc(p.name)}</b><div class="nx">${esc(p.caseType)}</div></td>
 <td style="white-space:nowrap">${DL[P(p.election).getUTCDay()]}ที่ ${fmt(p.election)}</td>
 <td style="white-space:nowrap"><span class="badge ${bc}">${n===0?'วันนี้':'อีก '+n+' วัน'}</span></td>
-<td>${nextStep(p,today)}</td></tr>`}).join('')
+<td class="wr">${nextStep(p,today)}</td></tr>`}).join('')
     :'<tr><td colspan="5" class="empty">ไม่มีการเลือกตั้งที่กำลังจะถึง</td></tr>';
 
   // รายการทั้งปีงบประมาณ
   const allRows=inFY.length?inFY.map((p,i)=>{
     const n=p.election?diff(p.election,today):null;
     const st=!p.election?'-':n<0?'ดำเนินการแล้ว':n===0?'วันเลือกตั้งวันนี้':'กำลังจะถึง (อีก '+n+' วัน)';
-    return `<tr><td>${i+1}</td><td>${esc(p.name)}</td><td>${esc(p.caseType)}</td>
+    return `<tr><td>${i+1}</td><td class="wr">${esc(p.name)}</td><td>${esc(p.caseType)}</td>
 <td style="white-space:nowrap">${p.expiry?fmt(p.expiry,true):'-'}</td>
 <td style="white-space:nowrap">${p.election?fmt(p.election,true):'-'}</td><td>${st}</td><td>${esc(p.ownerName||'-')}</td></tr>`}).join('')
     :'<tr><td colspan="7" class="empty">ยังไม่มีแผนในปีงบประมาณนี้</td></tr>';
@@ -670,6 +725,7 @@ function renderDash(){
    <div class="dsec"><h3>📋 รายการแผนประจำปีงบประมาณ ${fy}</h3>
      <div class="tw"><table class="lst"><tr><th>#</th><th>หน่วยงาน</th><th>กรณี</th><th>วันสิ้นสภาพ</th><th>วันเลือกตั้ง</th><th>สถานะ</th><th>ผู้บันทึก</th></tr>${allRows}</table></div></div>
    <div class="only-print hint" style="text-align:right">พิมพ์โดย ${esc(ME.name||ME.username)} จากระบบแผนการจัดการเลือกตั้ง</div>`;
+  document.querySelectorAll('#dashReport table.lst').forEach(labelize);
 }
 
 /* ===== ส่วนที่ H: สร้างรายงาน (ตารางสรุป + ปฏิทินรายสัปดาห์) ===== */
