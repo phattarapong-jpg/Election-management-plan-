@@ -192,7 +192,7 @@ table.cal td.nb{border:0}
         <div><label>ชื่อหน่วยงานที่มีการเลือกตั้ง</label>
           <input id="name" class="full" placeholder="เช่น สมาชิกสภาเทศบาลตำบลวังบัว เขตเลือกตั้งที่ 2"></div>
         <div><label>กรณีการเลือกตั้ง</label>
-          <select id="caseType" class="full"><option>- กรุณาเลือก -</option><option>กรณีแทนตำแหน่งที่ว่าง</option><option>กรณีพ้นตำแหน่งด้วยเหตุอื่นใดนอกจากครบวาระ</option></select></div>
+          <select id="caseType" class="full"><option value="">- กรุณาเลือก -</option><option>กรณีแทนตำแหน่งที่ว่าง</option><option>กรณีพ้นตำแหน่งด้วยเหตุอื่นใดนอกจากครบวาระ</option><option>กรณีครบวาระ</option></select></div>
       </div>
 
       <h3 class="sec">2. ขั้นตอนก่อนประกาศ</h3>
@@ -215,7 +215,9 @@ table.cal td.nb{border:0}
       <h3 class="sec">4. วันเลือกตั้ง</h3>
       <div class="grid">
         <div><label>วันเลือกตั้งที่กำหนดเอง (ไม่บังคับ)</label><div class="dt" id="d_manual"></div>
-          <div class="hint">เว้นว่าง = ระบบเลือกวันอาทิตย์ล่าสุดที่ไม่เกินวันที่ 60 (กรณีครบวาระ/พ้นตำแหน่งด้วยเหตุอื่น นับวันสิ้นสภาพเป็นวันที่ 0 ส่วนกรณีแทนตำแหน่งที่ว่าง นับวันสิ้นสภาพเป็นวันที่ 1) (กำหนดเองได้เฉพาะวันอาทิตย์)</div>
+          <div class="hint">วันเลือกตั้งต้องเป็นวันอาทิตย์ที่ครบวันที่ 60 หรือก่อนครบวันที่ 60 เว้นว่าง = ระบบเลือกวันอาทิตย์ล่าสุดที่ไม่เกินวันที่ 60<br>
+            • กรณีครบวาระ / กรณีพ้นตำแหน่งด้วยเหตุอื่น: วันที่กรอกเป็นวันที่ 0 วันถัดไปเป็นวันที่ 1<br>
+            • กรณีแทนตำแหน่งที่ว่าง: วันที่กรอกเป็นวันที่ 1</div>
           <div id="electionPreview" style="font-weight:700;color:#1f5fbf;margin-top:6px;font-size:14px"></div></div>
       </div>
 
@@ -348,41 +350,46 @@ function collect(){
 const o={id:curId,name:$('name').value.trim(),caseType:$('caseType').value};
 FIELDS.forEach(f=>o[f]=getISO(f));
 if(o.manual&&o.manual===autoElection)o.manual='';
+if(!o.caseType)throw new Error('กรุณาเลือกกรณีการเลือกตั้ง');
 if(!o.expiry)throw new Error('กรุณากรอกวันสิ้นสภาพของสมาชิก');
 return o;
 }
 function say(t,err){$('msg').innerHTML=t?`<div class="warn" style="background:${err?'#f8d7da':'#d4edda'}">${t}</div>`:''}
 function safeISO(f){try{return getISO(f)}catch(e){return ''}}
+// กรณีที่นับวันที่กรอกเป็นวันที่ 0 (ต้องตรงกับ ZERO_BASED_CASES ใน Code.gs)
+const ZERO_CASES=['กรณีพ้นตำแหน่งด้วยเหตุอื่นใดนอกจากครบวาระ','กรณีครบวาระ'];
+const startDay=ct=>ZERO_CASES.indexOf(ct)>=0?0:1;
 function calcElectionPreview(ev){
 try{
 const expiry=getISO('expiry');
+const ct=$('caseType').value;
 if(ev&&ev.target&&ev.target.id&&ev.target.id.startsWith('manual_')){
-const cur=safeISO('manual');
-if(cur!==autoElection)autoElection='';
+if(safeISO('manual')!==autoElection)autoElection='';
 }
 const manualRaw=safeISO('manual');
 const isManual=manualRaw&&manualRaw!==autoElection;
-if(!expiry){
+if(!expiry||!ct){
 if(!isManual){setISO('manual','');autoElection=''}
-$('electionPreview').innerHTML='';return;
+$('electionPreview').innerHTML=expiry&&!ct?'<span style="color:#c0392b">กรุณาเลือกกรณีการเลือกตั้งก่อน</span>':'';
+return;
 }
-const ct=$('caseType').value;
-const sd=(ct==='กรณีพ้นตำแหน่งด้วยเหตุอื่นใดนอกจากครบวาระ'||ct==='กรณีครบวาระ')?0:1;
-const limit=A(expiry,60-sd);
+const sd=startDay(ct);
+const day60=A(expiry,60-sd);              // วันที่ 60
+const dayNo=s=>diff(s,expiry)+sd;         // เลขวันนับจากวันสิ้นสภาพ
 const wk=s=>P(s).getUTCDay()===0;
 let election;
 if(isManual){election=manualRaw}
 else{
-election=limit;while(!wk(election))election=A(election,-1);
+election=day60;while(!wk(election))election=A(election,-1);
 autoElection=election;setISO('manual',election);
 }
 const w=P(election).getUTCDay();
-let msg=isManual
-?`วันเลือกตั้ง (กำหนดเอง): <b>วัน${DL[w]}ที่ ${fmt(election)}</b>`
-:`วันเลือกตั้ง (ระบบคำนวณ): <b>วัน${DL[w]}ที่ ${fmt(election)}</b>`;
+let msg=(isManual?'วันเลือกตั้ง (กำหนดเอง): ':'วันเลือกตั้ง (ระบบคำนวณ): ')
++`<b>วัน${DL[w]}ที่ ${fmt(election)}</b> (วันที่ ${dayNo(election)})`
++`<div class="hint" style="font-weight:400">วันที่ ${expiry?fmt(expiry):''} เป็นวันที่ ${sd} · วันที่ 60 คือ ${fmt(day60)}</div>`;
 if(isManual){
 if(!wk(election))msg+=' <span style="color:#c0392b">⚠ ต้องเป็นวันอาทิตย์เท่านั้น</span>';
-if(election>limit)msg+=' <span style="color:#c0392b">⚠ เกินวันที่ 60 นับจากวันสิ้นสภาพ</span>';
+if(election>day60)msg+=' <span style="color:#c0392b">⚠ เกินวันที่ 60</span>';
 if(election<=expiry)msg+=' <span style="color:#c0392b">⚠ ต้องอยู่หลังวันสิ้นสภาพ</span>';
 }
 $('electionPreview').innerHTML=msg;
@@ -590,7 +597,7 @@ function render(inp,res){
       ?a[2]+' - '+b[2]+' '+ML[a[1]-1]+' '+(a[0]+543)
       :fmt(s)+' - '+fmt(e);
   };
-  let p1='<table class="sum"><thead><tr><th style="width:18%">วันเดือนปี</th><th>การดำเนินการ</th><th style="width:9%">หมายเหตุ</th></tr></thead><tbody>';
+  let p1='<table class="sum"><thead><tr><th style="width:18%">วันเดือนปี</th><th>การดำเนินการ</th><th style="width:11%">หมายเหตุ</th></tr></thead><tbody>';
   let curMonth='';
   items.forEach(it=>{
     const mk=it.start.slice(0,7);
@@ -600,7 +607,8 @@ function render(inp,res){
       p1+=`<tr class="mo"><td colspan="3">${ML[a[1]-1]} ${a[0]+543}</td></tr>`;
     }
     const rng=it.end!==it.start;
-    const note=rng?(diff(it.end,it.start)+1)+' วัน':'';
+    const sdv0=(res.startDay==null?1:res.startDay);
+    const note=rng?(diff(it.end,it.start)+1)+' วัน':(it.key==='expiry'||it.key==='election'?'วันที่ '+(diff(it.start,inp.expiry)+sdv0):'');
     const isEl=it.key==='election';
     const lbl=isEl?'<b>'+it.label+'</b>':it.label;
     p1+=`<tr${isEl?' class="el"':''}><td style="text-align:center">${fmtRange(it.start,it.end)}</td><td>${lbl}</td><td style="text-align:center">${note}</td></tr>`;
