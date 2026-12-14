@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แผนการจัดการเลือกตั้ง สนง.กกต.กำแพงเพชร</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+/* ===== ตั้งค่า (แก้ 2 จุดนี้เท่านั้น) ===== */
+// 1) URL ของ Web App ที่ Deploy จาก Apps Script (ลงท้ายด้วย /exec)
+const API_URL = 'วาง_URL_/exec_ที่นี่';
+// 2) โลโก้: ใช้ไฟล์ในรีโป เช่น 'logo.png' หรือ URL ภายนอก
+const LOGO_URL = 'https://commons.wikimedia.org/wiki/Special:FilePath/Office_of_the_Election_Commission_of_Thailand_Emblem.svg?width=256';
+</script>
+<style>
+/* ===== ส่วนที่ A: สไตล์หน้าจอ ===== */
+:root{--pri:#1f4fa3;--pri2:#2f6fd6;--navy:#16325c;--ok:#2e8b57;--danger:#c0392b;--muted:#6b7280;--line:#e3e8f0;--bg:#f2f5fa}
+*{box-sizing:border-box}
+body{font-family:'Sarabun',sans-serif;margin:0;background:var(--bg);color:#1f2937;font-size:14px}
+.wrap{max-width:1250px;margin:auto;padding:16px}
+.card{background:#fff;border-radius:12px;padding:18px;margin-bottom:14px;box-shadow:0 1px 2px #0000000d,0 4px 14px #1f4fa30f;border:1px solid var(--line)}
+h2{margin:0 0 12px;font-size:18px;color:var(--navy);display:flex;align-items:center;gap:8px}
+h3.sec{font-size:14px;color:var(--pri);margin:18px 0 10px;padding-bottom:6px;border-bottom:1px dashed var(--line)}
+h3.sec:first-of-type{margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px 18px}
+label{display:block;font-weight:600;margin-bottom:4px;font-size:13px;color:#374151}
+input,select{padding:7px 9px;border:1px solid #cfd6e3;border-radius:7px;font-family:inherit;font-size:14px;background:#fff;transition:.15s}
+input:focus,select:focus{outline:none;border-color:var(--pri2);box-shadow:0 0 0 3px #2f6fd626}
+.full{width:100%}
+.dt{display:flex;gap:6px}.dt select{flex:1;min-width:0}.dt input{width:92px}
+button{padding:8px 16px;border:0;border-radius:8px;background:var(--pri);color:#fff;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;margin:4px 4px 0 0;transition:.15s}
+button:hover{filter:brightness(1.1)}button:disabled{opacity:.45;cursor:not-allowed}
+button.g{background:var(--ok)}button.r{background:var(--danger)}button.n{background:#64748b}
+button.o{background:#fff;color:var(--pri);border:1px solid var(--pri)}
+button.sm{padding:4px 10px;font-size:12px;margin:2px}
+.warn{background:#fff3cd;padding:8px 12px;border-radius:8px;margin-top:10px}
+.hint{font-size:12px;color:var(--muted);margin-top:3px}
+.actions{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+.editing{padding:8px 12px;border-radius:8px;background:#eef4ff;color:#1e3a8a;font-size:13px;margin-bottom:12px}
+#report:empty{display:none}
+.topbar{background:linear-gradient(120deg,var(--navy),var(--pri) 60%,var(--pri2));color:#fff}
+.topbar .in{max-width:1250px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:44px;height:44px;border-radius:50%;background:#fff;color:var(--pri);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none;overflow:hidden;padding:3px;box-sizing:border-box}
+.logo img{width:100%;height:100%;object-fit:contain;display:block}
+
+/* หัวรายงาน */
+.pgwrap{width:100%;border-collapse:collapse;margin:0}
+.pgwrap>thead>tr>td,.pgwrap>tbody>tr>td{border:0;padding:0;vertical-align:top}
+.rpt-head{display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--navy);padding-bottom:6px;margin-bottom:10px}
+.rpt-head img,.rpt-head .sp{width:54px;height:54px;object-fit:contain;flex:none}
+.rpt-head .org{flex:1;text-align:center}
+.rpt-head .o1{font-size:15px;font-weight:700;color:var(--navy)}
+.rpt-head .rpt-title{margin:2px 0}
+.rpt-head .rpt-sub{margin:0}
+
+table.sum th,table.sum td{border:1px solid #666;padding:3px 6px}
+table.sum th{background:#eef1f8}
+table.sum tr{break-inside:avoid;page-break-inside:avoid}
+.txt.r{text-align:right;padding-right:3px}
+.ttl b{display:block;font-size:17px}.ttl small{opacity:.85}
+.me{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chip{background:#ffffff26;padding:5px 12px;border-radius:20px;font-size:13px}
+.topbar button{background:#ffffff1f;border:1px solid #ffffff55;margin:0}
+.tabs{display:flex;gap:2px;margin-bottom:14px;overflow-x:auto;border-bottom:2px solid var(--line)}
+.tab{background:none;color:var(--muted);border-radius:8px 8px 0 0;margin:0 0 -2px;padding:10px 16px;border-bottom:3px solid transparent;white-space:nowrap}
+.tab:hover{filter:none;background:#fff;color:var(--pri)}
+.tab.on{color:var(--pri);border-bottom-color:var(--pri);background:#fff}
+.pane{display:none}.pane.on{display:block}
+.tw{overflow-x:auto}
+table.lst{width:100%;border-collapse:collapse;font-size:13px}
+table.lst th{background:#f1f5fb;text-align:left;padding:8px;border-bottom:2px solid var(--line);white-space:nowrap}
+table.lst td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.lst tr:hover td{background:#f8fafd}
+.empty{text-align:center;color:var(--muted);padding:22px!important}
+.badge{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:600;background:#e5e7eb;color:#374151;white-space:nowrap}
+.b-admin{background:#fde2e1;color:#a61b1b}.b-user{background:#dbeafe;color:#1e40af}
+.b-add{background:#d1fae5;color:#065f46}.b-edit{background:#fef3c7;color:#92400e}.b-del{background:#fee2e2;color:#991b1b}
+.b-view{background:#e0e7ff;color:#3730a3}.b-in{background:#dcfce7;color:#166534}.b-out{background:#f3f4f6;color:#4b5563}.b-fail{background:#fecaca;color:#7f1d1d}
+.b-off{background:#f3f4f6;color:#9ca3af}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar input[type=text]{flex:1;min-width:200px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;border-left:4px solid var(--pri)}
+.stat b{display:block;font-size:24px;color:var(--pri)}.stat span{color:var(--muted);font-size:12px}
+.overlay{position:fixed;inset:0;background:linear-gradient(135deg,var(--navy),var(--pri2));display:grid;place-items:center;z-index:50;padding:16px}
+.overlay.modal{background:#0f172a99}
+.box{background:#fff;border-radius:16px;padding:28px;width:100%;max-width:380px;box-shadow:0 20px 50px #0004}
+.box h2{justify-content:center}
+.box .f{margin-bottom:12px}
+.hide{display:none!important}
+#busy{position:fixed;top:0;left:0;height:3px;width:100%;background:linear-gradient(90deg,transparent,#f4b400,transparent);background-size:50% 100%;animation:ld 1s linear infinite;z-index:99}
+@keyframes ld{from{background-position:-50% 0}to{background-position:150% 0}}
+#toast{position:fixed;bottom:20px;right:20px;color:#fff;padding:10px 16px;border-radius:10px;z-index:100;box-shadow:0 8px 24px #0003;max-width:360px}
+
+/* ===== ส่วนที่ B: สไตล์รายงาน ===== */
+#report .rpt-head .rpt-title{margin:2px 0 0}
+#report .rpt-head .rpt-sub{margin:0;font-size:14px;line-height:1.35}
+.landscape-section{margin-top:14px}
+table.sum{border-collapse:collapse;width:100%;font-size:11px;margin-bottom:8px}
+table.sum td,table.sum th{border:1px solid #444;padding:2px 5px}
+table.sum th{background:#dfe6f5}
+table.sum tr.mo td{background:#ddd;font-weight:700;text-align:center}
+table.sum tr.el td{background:#f9c9a0}
+table.sum tr.el b{color:#c0392b}
+table.cal{border-collapse:collapse;table-layout:fixed;width:100%;margin-bottom:8px;font-size:9px;page-break-inside:avoid}
+table.cal td{border:1px solid #666;text-align:center;padding:1px 0;height:15px;overflow:hidden;white-space:nowrap}
+table.cal td.lab{width:13%;text-align:left;font-weight:700;font-size:8px;padding-left:3px;background:#eef1f8}
+table.cal td.we{background:#ffe1e1}
+table.cal td.el{background:#f4b400;font-weight:700}
+table.cal td.txt{border:0;text-align:left;font-size:10px;padding-left:3px;overflow:visible}
+table.cal td.txt.r{text-align:right;padding-right:3px}
+table.cal td.ev{font-size:11px;line-height:1;padding:0}
+.ev.g,.ev.a{color:#7f8c8d}.ev.b{color:#1f5fbf}.ev.c{color:#2e8b57}.ev.d{color:#8e44ad}.ev.e{color:#d35400}
+.rng{display:flex;align-items:center}.rng i{flex:1;height:2px;background:currentColor}
+table.cal td.nb{border:0}
+/* ===== ส่วนที่ C: พิมพ์ (หน้า 1 แนวตั้ง / หน้าถัดไปแนวนอน) ===== */
+@page{size:A4 portrait;margin:10mm 10mm 12mm}
+@page landscape{size:A4 landscape;margin:8mm 10mm}
+@media print{
+  html,body{margin:0!important;padding:0!important;background:#fff!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .noprint{display:none!important}
+  .wrap{max-width:none!important;width:auto!important;padding:0!important;margin:0!important}
+  .card{box-shadow:none!important;padding:0!important;margin:0!important;border:0!important}
+  #pane-plan{display:block!important}
+  #report{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+  .portrait-section{margin-top:0}
+  table.sum{font-size:12px}
+  .landscape-section{page:landscape;break-before:page;page-break-before:always;margin-top:0}
+  table.cal{break-inside:avoid;page-break-inside:avoid;margin-bottom:10px}
+  .cal td.txt{white-space:normal;overflow:hidden;word-break:break-word;line-height:1.15;height:auto}
+}
+</style>
+</head>
+<body>
+<div id="busy" class="noprint hide"></div>
+<div id="toast" class="noprint hide"></div>
+
+<!-- ===== หน้าเข้าสู่ระบบ ===== -->
+<div id="loginView" class="overlay noprint">
+  <div class="box">
+    <div class="logo" style="margin:0 auto 12px;width:76px;height:76px;font-size:17px;background:#fff"><img class="logoimg" alt="กกต."></div>
+    <h2>ระบบแผนการจัดการเลือกตั้ง</h2>
+    <div class="hint" style="text-align:center;margin:-6px 0 18px">สำนักงานคณะกรรมการการเลือกตั้งประจำจังหวัดกำแพงเพชร</div>
+    <div class="f"><label>ชื่อผู้ใช้</label><input id="lg_user" class="full" autocomplete="username"></div>
+    <div class="f"><label>รหัสผ่าน</label><input id="lg_pass" type="password" class="full" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="full" style="margin:6px 0 0" onclick="doLogin()">เข้าสู่ระบบ</button>
+    <div id="lg_msg"></div>
+  </div>
+</div>
+
+<!-- ===== หน้าต่างเปลี่ยนรหัสผ่าน ===== -->
+<div id="pwView" class="overlay modal noprint hide">
+  <div class="box">
+    <h2>🔑 เปลี่ยนรหัสผ่าน</h2>
+    <div class="f"><label>รหัสผ่านเดิม</label><input id="pw_old" type="password" class="full"></div>
+    <div class="f"><label>รหัสผ่านใหม่ (อย่างน้อย 6 ตัว)</label><input id="pw_new" type="password" class="full"></div>
+    <div class="f"><label>ยืนยันรหัสผ่านใหม่</label><input id="pw_new2" type="password" class="full"></div>
+    <button class="g" onclick="savePw()">บันทึก</button><button class="n" onclick="closePw()">ยกเลิก</button>
+    <div id="pw_msg"></div>
+  </div>
+</div>
+
+<!-- ===== ตัวระบบ ===== -->
+<div id="appView" class="hide">
+<header class="topbar noprint"><div class="in">
+  <div class="logo"><img class="logoimg" alt="กกต."></div>
+  <div class="ttl"><b>ระบบแผนการจัดการเลือกตั้ง สนง.กกต.กำแพงเพชร</b><small>วางแผนและติดตามกำหนดการเลือกตั้งท้องถิ่น</small></div>
+  <div class="me">
+    <span class="chip" id="meChip"></span>
+    <button class="sm" onclick="openPw()">เปลี่ยนรหัสผ่าน</button>
+    <button class="sm" onclick="doLogout()">ออกจากระบบ</button>
+  </div>
+</div></header>
+
+<div class="wrap">
+  <nav class="tabs noprint">
+    <button class="tab on" data-t="plan" onclick="showTab('plan')">📝 วางแผนการจัดการเลือกตั้ง</button>
+    <button class="tab" data-t="list" onclick="showTab('list')">📂 รายการที่บันทึก</button>
+    <button class="tab admin-only hide" data-t="log" onclick="showTab('log')">🕘 บันทึกกิจกรรม</button>
+    <button class="tab admin-only hide" data-t="users" onclick="showTab('users')">👥 จัดการผู้ใช้</button>
+  </nav>
+
+  <!-- แท็บ: วางแผน -->
+  <section id="pane-plan" class="pane on">
+    <div class="card noprint">
+      <h2>📝 กรอกข้อมูลการเลือกตั้ง</h2>
+      <div id="editing" class="editing"></div>
+
+      <h3 class="sec">1. ข้อมูลทั่วไป</h3>
+      <div class="grid">
+        <div><label>ชื่อหน่วยงานที่มีการเลือกตั้ง</label>
+          <input id="name" class="full" placeholder="เช่น สมาชิกสภาเทศบาลตำบลวังบัว เขตเลือกตั้งที่ 2"></div>
+        <div><label>กรณีการเลือกตั้ง</label>
+          <select id="caseType" class="full"><option>- กรุณาเลือก -</option><option>กรณีแทนตำแหน่งที่ว่าง</option><option>กรณีพ้นตำแหน่งด้วยเหตุอื่นใดนอกจากครบวาระ</option></select></div>
+      </div>
+
+      <h3 class="sec">2. ขั้นตอนก่อนประกาศ</h3>
+      <div class="grid">
+        <div><label>วัน อปท. รายงานวันสิ้นสภาพ (พ.ศ.) — ไม่บังคับ</label><div class="dt" id="d_orptReport"></div></div>
+        <div><label>วันสิ้นสภาพของสมาชิก (พ.ศ.) <span style="color:#c0392b">*</span></label><div class="dt" id="d_expiry"></div></div>
+        <div><label>วันที่ ผอ.กกต.จว. แต่งตั้ง กกต.ท้องถิ่น (พ.ศ.)</label><div class="dt" id="d_appoint"></div></div>
+        <div><label>วันลงนามเห็นชอบประกาศ ผอ.กกต.จว. (พ.ศ.)</label><div class="dt" id="d_approve"></div></div>
+      </div>
+
+      <h3 class="sec">3. การประกาศและการรับสมัคร</h3>
+      <div class="grid">
+        <div><label>วัน ผอ.กต.ท้องถิ่น ประกาศให้มีการเลือกตั้ง (พ.ศ.)</label><div class="dt" id="d_announce"></div></div>
+        <div><label>วันแรกรับสมัคร (พ.ศ.) — ไม่บังคับ</label><div class="dt" id="d_regStart"></div>
+          <div class="hint">เว้นว่าง = วันจันทร์ถัดจากวันประกาศ</div></div>
+        <div><label>วันสุดท้ายรับสมัคร (พ.ศ.) — ไม่บังคับ</label><div class="dt" id="d_regEnd"></div>
+          <div class="hint">เว้นว่าง = วันแรกรับสมัคร + 4 วัน (รับสมัครไม่เกิน 5 วัน นับวันแรกเป็นวันที่ 1)</div></div>
+      </div>
+
+      <h3 class="sec">4. วันเลือกตั้ง</h3>
+      <div class="grid">
+        <div><label>วันเลือกตั้งที่กำหนดเอง (ไม่บังคับ)</label><div class="dt" id="d_manual"></div>
+          <div class="hint">เว้นว่าง = ระบบเลือกวันอาทิตย์ล่าสุดที่ไม่เกินวันที่ 60 (กรณีครบวาระ/พ้นตำแหน่งด้วยเหตุอื่น นับวันสิ้นสภาพเป็นวันที่ 0 ส่วนกรณีแทนตำแหน่งที่ว่าง นับวันสิ้นสภาพเป็นวันที่ 1) (กำหนดเองได้เฉพาะวันอาทิตย์)</div>
+          <div id="electionPreview" style="font-weight:700;color:#1f5fbf;margin-top:6px;font-size:14px"></div></div>
+      </div>
+
+      <div class="actions">
+        <button onclick="doCalc()">🧮 คำนวณ</button>
+        <button class="g" id="btnSave" onclick="doSave()">💾 บันทึกลงระบบ</button>
+        <button class="o hide" id="btnSaveNew" onclick="doSaveNew()">➕ บันทึกเป็นรายการใหม่</button>
+        <button class="n" onclick="window.print()">🖨️ พิมพ์รายงาน</button>
+        <button class="n" onclick="resetForm()">↺ ล้างฟอร์ม</button>
+      </div>
+      <div id="msg"></div>
+    </div>
+
+    <div class="card noprint">
+      <h2>📂 เปิดรายการที่บันทึกไว้</h2>
+      <select id="plans" style="min-width:320px;max-width:100%"></select>
+      <button onclick="doLoad()">เปิด</button><button class="r" onclick="doDelete()">ลบ</button>
+    </div>
+
+    <div class="card" id="report"></div>
+  </section>
+
+  <!-- แท็บ: รายการที่บันทึก -->
+  <section id="pane-list" class="pane noprint">
+    <div class="stats">
+      <div class="stat"><b id="st_total">0</b><span>แผนทั้งหมดในระบบ</span></div>
+      <div class="stat"><b id="st_mine">0</b><span>แผนที่ฉันบันทึก</span></div>
+      <div class="stat"><b id="st_up">0</b><span>การเลือกตั้งที่ยังมาไม่ถึง</span></div>
+      <div class="stat"><b id="st_users">0</b><span>ผู้บันทึกข้อมูล (คน)</span></div>
+    </div>
+    <div class="card">
+      <h2>📂 รายการแผนการจัดการเลือกตั้งทั้งหมด</h2>
+      <div class="toolbar">
+        <input type="text" id="q_plan" placeholder="🔍 ค้นหาหน่วยงาน / กรณี / ผู้บันทึก" oninput="renderPlans()">
+        <label style="display:flex;align-items:center;gap:6px;margin:0;font-weight:500"><input type="checkbox" id="f_mine" onchange="renderPlans()"> เฉพาะของฉัน</label>
+        <button class="o sm" onclick="loadList()">⟳ รีเฟรช</button>
+      </div>
+      <div class="tw"><table class="lst" id="tbl_plans"></table></div>
+    </div>
+  </section>
+
+  <!-- แท็บ: บันทึกกิจกรรม (เฉพาะผู้ดูแลระบบ) -->
+  <section id="pane-log" class="pane noprint">
+    <div class="card">
+      <h2>🕘 บันทึกกิจกรรมในระบบ</h2>
+      <div class="hint" style="margin:-6px 0 12px">เฉพาะผู้ดูแลระบบ (แสดงล่าสุด 1,000 รายการ)</div>
+      <div class="toolbar">
+        <input type="text" id="q_log" placeholder="🔍 ค้นหาผู้ใช้ / รายละเอียด" oninput="renderLogs()">
+        <select id="f_act" onchange="renderLogs()"><option value="">ทุกการดำเนินการ</option></select>
+        <button class="o sm" onclick="loadLogs()">⟳ รีเฟรช</button>
+      </div>
+      <div class="tw"><table class="lst" id="tbl_log"></table></div>
+    </div>
+  </section>
+
+  <!-- แท็บ: จัดการผู้ใช้ (เฉพาะผู้ดูแลระบบ) -->
+  <section id="pane-users" class="pane noprint">
+    <div class="card">
+      <h2 id="u_title">➕ เพิ่มผู้ใช้ใหม่</h2>
+      <input type="hidden" id="u_mode" value="new">
+      <div class="grid">
+        <div><label>ชื่อผู้ใช้ (Username)</label><input id="u_username" class="full" placeholder="เช่น somchai.k"></div>
+        <div><label>ชื่อ-สกุล</label><input id="u_name" class="full"></div>
+        <div><label>บทบาท</label><select id="u_role" class="full"><option value="user">ผู้ใช้งาน</option><option value="admin">ผู้ดูแลระบบ</option></select></div>
+        <div><label>สถานะ</label><select id="u_status" class="full"><option value="active">ใช้งาน</option><option value="inactive">ระงับการใช้งาน</option></select></div>
+        <div><label>รหัสผ่าน</label><input id="u_password" type="password" class="full" autocomplete="new-password">
+          <div class="hint" id="u_pwhint">อย่างน้อย 6 ตัวอักษร</div></div>
+      </div>
+      <div class="actions"><button class="g" onclick="saveUser()">💾 บันทึกผู้ใช้</button><button class="n" onclick="clearUser()">ล้างฟอร์ม</button></div>
+    </div>
+    <div class="card">
+      <h2>👥 ผู้ใช้ทั้งหมด</h2>
+      <div class="tw"><table class="lst" id="tbl_users"></table></div>
+    </div>
+  </section>
+</div>
+</div>
+
+<script>
+/* ===== ส่วนที่ F: ค่าคงที่และตัวช่วยวันที่ พ.ศ. ===== */
+const MS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const ML=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const DL=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+const FIELDS=['orptReport','expiry','appoint','approve','announce','regStart','regEnd','manual'];
+const FLABEL={orptReport:'วัน อปท. รายงานวันสิ้นสภาพ',expiry:'วันสิ้นสภาพของสมาชิก',appoint:'วันแต่งตั้ง กกต.ท้องถิ่น',approve:'วันลงนามเห็นชอบประกาศ',announce:'วันประกาศให้มีการเลือกตั้ง',regStart:'วันแรกรับสมัคร',regEnd:'วันสุดท้ายรับสมัคร',manual:'วันเลือกตั้งที่กำหนดเอง'};
+const $=id=>document.getElementById(id);
+let curId='', curInput=null, curRes=null;
+let autoElection='';
+const P=s=>{const a=s.split('-').map(Number);return new Date(Date.UTC(a[0],a[1]-1,a[2]))};
+const I=d=>d.toISOString().slice(0,10);
+const A=(s,n)=>{const d=P(s);d.setUTCDate(d.getUTCDate()+n);return I(d)};
+const diff=(a,b)=>Math.round((P(a)-P(b))/864e5);
+const fmt=(s,short)=>{const a=s.split('-').map(Number);return a[2]+' '+(short?MS:ML)[a[1]-1]+' '+(a[0]+543)};
+
+const TK='eplan_token';
+let TOKEN='', ME=null, PLANS=[], LOGS=[], USERS=[], curMeta=null, busyN=0;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cleanErr=m=>String(m||'').replace(/^(Error|Exception):\s*/,'');
+const dt=iso=>{if(!iso)return '-';const d=new Date(iso);return isNaN(d)?iso:d.toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})};
+const fmtTs=s=>{if(!s)return '-';const p=String(s).split(' ');return /^\d{4}-\d{2}-\d{2}$/.test(p[0])?fmt(p[0],true)+' '+(p[1]||'').slice(0,5)+' น.':s};
+
+/* ตั้งโลโก้ทุกจุดจาก LOGO_URL (ถ้าโหลดไม่ได้ ให้แสดงข้อความ "กกต.") */
+document.querySelectorAll('img.logoimg').forEach(im=>{
+  im.src=LOGO_URL;
+  im.onerror=()=>{im.parentNode.textContent='กกต.'};
+});
+
+/* ช่องกรอก วัน/เดือน/ปี พ.ศ. */
+function initDates(){
+FIELDS.forEach(f=>{
+let d='<option value="">วัน</option>',m='<option value="">เดือน</option>';
+for(let i=1;i<=31;i++)d+=`<option>${i}</option>`;
+ML.forEach((x,i)=>m+=`<option value="${i+1}">${x}</option>`);
+$('d_'+f).innerHTML=`<select id="${f}_d">${d}</select> <select id="${f}_m">${m}</select> <input id="${f}_y" type="number" placeholder="พ.ศ." min="2500" max="2700">`;
+});
+}
+function getISO(f){
+const d=+$(f+'_d').value,m=+$(f+'_m').value,y=+$(f+'_y').value;
+if(!d&&!m&&!y)return '';
+if(!d||!m||!y)throw new Error('กรอกวัน/เดือน/ปี ให้ครบ ('+FLABEL[f]+')');
+const s=(y-543)+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+if(I(P(s))!==s)throw new Error('วันที่ไม่ถูกต้อง ('+FLABEL[f]+'): '+d+'/'+m+'/'+y);
+return s;
+}
+function setISO(f,s){
+if(!s){['d','m','y'].forEach(k=>$(f+'_'+k).value='');return}
+const a=s.split('-').map(Number);$(f+'_d').value=a[2];$(f+'_m').value=a[1];$(f+'_y').value=a[0]+543;
+}
+function collect(){
+const o={id:curId,name:$('name').value.trim(),caseType:$('caseType').value};
+FIELDS.forEach(f=>o[f]=getISO(f));
+if(o.manual&&o.manual===autoElection)o.manual='';
+if(!o.expiry)throw new Error('กรุณากรอกวันสิ้นสภาพของสมาชิก');
+return o;
+}
+function say(t,err){$('msg').innerHTML=t?`<div class="warn" style="background:${err?'#f8d7da':'#d4edda'}">${t}</div>`:''}
+function safeISO(f){try{return getISO(f)}catch(e){return ''}}
+function calcElectionPreview(ev){
+try{
+const expiry=getISO('expiry');
+if(ev&&ev.target&&ev.target.id&&ev.target.id.startsWith('manual_')){
+const cur=safeISO('manual');
+if(cur!==autoElection)autoElection='';
+}
+const manualRaw=safeISO('manual');
+const isManual=manualRaw&&manualRaw!==autoElection;
+if(!expiry){
+if(!isManual){setISO('manual','');autoElection=''}
+$('electionPreview').innerHTML='';return;
+}
+const ct=$('caseType').value;
+const sd=(ct==='กรณีพ้นตำแหน่งด้วยเหตุอื่นใดนอกจากครบวาระ'||ct==='กรณีครบวาระ')?0:1;
+const limit=A(expiry,60-sd);
+const wk=s=>P(s).getUTCDay()===0;
+let election;
+if(isManual){election=manualRaw}
+else{
+election=limit;while(!wk(election))election=A(election,-1);
+autoElection=election;setISO('manual',election);
+}
+const w=P(election).getUTCDay();
+let msg=isManual
+?`วันเลือกตั้ง (กำหนดเอง): <b>วัน${DL[w]}ที่ ${fmt(election)}</b>`
+:`วันเลือกตั้ง (ระบบคำนวณ): <b>วัน${DL[w]}ที่ ${fmt(election)}</b>`;
+if(isManual){
+if(!wk(election))msg+=' <span style="color:#c0392b">⚠ ต้องเป็นวันอาทิตย์เท่านั้น</span>';
+if(election>limit)msg+=' <span style="color:#c0392b">⚠ เกินวันที่ 60 นับจากวันสิ้นสภาพ</span>';
+if(election<=expiry)msg+=' <span style="color:#c0392b">⚠ ต้องอยู่หลังวันสิ้นสภาพ</span>';
+}
+$('electionPreview').innerHTML=msg;
+}catch(e){$('electionPreview').innerHTML=''}
+}
+
+/* ===== ส่วนที่ G: เรียก Apps Script ผ่าน fetch ===== */
+function busy(on){busyN=Math.max(0,busyN+(on?1:-1));$('busy').classList.toggle('hide',busyN===0)}
+function toast(m,err){const t=$('toast');t.textContent=cleanErr(m);t.style.background=err?'#c0392b':'#16325c';t.classList.remove('hide');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.add('hide'),3500)}
+
+// ส่งเป็น text/plain เพื่อเลี่ยง CORS preflight ที่ Apps Script ไม่รองรับ
+function call(fn,args){
+  return fetch(API_URL,{
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({fn:fn,args:args||[]})
+  }).then(r=>{
+    if(!r.ok)throw new Error('เซิร์ฟเวอร์ตอบกลับผิดพลาด ('+r.status+')');
+    return r.json();
+  }).then(j=>{
+    if(!j.ok)throw new Error(j.error);
+    return j.data;
+  });
+}
+function api(fn,args,ok,fail){
+busy(true);
+call(fn,[TOKEN].concat(args||[])).then(
+x=>{busy(false);if(ok)ok(x)},
+e=>{busy(false);
+let m=String((e&&e.message)||e);
+if(/Failed to fetch|NetworkError|Load failed/i.test(m))m='เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบ API_URL และการ Deploy ของ Apps Script';
+if(m.indexOf('SESSION_EXPIRED')>=0){showLogin(m.replace(/^.*SESSION_EXPIRED:\s*/,''));return}
+if(fail)fail({message:cleanErr(m)});else toast(m,true)});
+}
+
+function doCalc(){
+try{const o=collect();say('กำลังคำนวณ...');
+api('apiPreviewPlan',[o],r=>{curInput=o;curRes=r;render(o,r);say(r.warnings.map(w=>'⚠ '+w).join('<br>'),true)},e=>say(e.message,true));
+}catch(e){say(e.message,true)}
+}
+function doSave(){
+try{const o=collect();if(!o.name)throw new Error('กรุณากรอกชื่อหน่วยงาน');say('กำลังบันทึก...');
+api('apiSavePlan',[o],r=>{curId=r.id;curInput=o;curRes=r.result;render(o,r.result);
+say('บันทึกแล้ว'+r.result.warnings.map(w=>'<br>⚠ '+w).join(''),r.result.warnings.length>0);
+loadList(()=>{curMeta=PLANS.find(p=>p.id===curId)||null;updateEditBanner()})},e=>say(e.message,true));
+}catch(e){say(e.message,true)}
+}
+function doSaveNew(){curId='';curMeta=null;doSave()}
+function loadList(cb){
+api('apiListPlans',[],l=>{PLANS=l;
+$('plans').innerHTML=l.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.caseType)})</option>`).join('');
+renderPlans();if(typeof cb==='function')cb()});
+}
+function doLoad(){
+const id=$('plans').value;if(!id)return;
+api('apiGetPlan',[id],r=>{
+curId=id;const o=r.input;$('name').value=o.name;$('caseType').value=o.caseType;
+FIELDS.forEach(f=>setISO(f,o[f]));curInput=o;curRes=r.result;render(o,r.result);say('');
+curMeta=r.meta||null;autoElection='';calcElectionPreview();updateEditBanner();
+},e=>say(e.message,true));
+}
+function doDelete(){
+const id=$('plans').value;if(!id||!confirm('ลบรายการนี้?'))return;
+api('apiDeletePlan',[id],()=>{if(curId===id){curId='';curMeta=null;updateEditBanner()}loadList();toast('ลบรายการแล้ว')},e=>toast(e.message,true));
+}
+function resetForm(){curId='';$('name').value='';FIELDS.forEach(f=>setISO(f,''));$('report').innerHTML='';say('');
+autoElection='';$('electionPreview').innerHTML='';curMeta=null;updateEditBanner()}
+function updateEditBanner(){
+const b=$('editing');
+if(!curId){b.innerHTML='🆕 รายการใหม่ — กรอกข้อมูลแล้วกด “บันทึกลงระบบ”';$('btnSave').disabled=false;$('btnSaveNew').classList.add('hide');return}
+const m=curMeta||{};
+b.innerHTML=`✏️ กำลังเปิดรายการ: <b>${esc($('name').value)}</b>`+(m.ownerName?` · บันทึกโดย ${esc(m.ownerName)}`:'')+
+(m.canEdit===false?' · <span style="color:#c0392b">ดูได้อย่างเดียว (กด “บันทึกเป็นรายการใหม่” เพื่อทำสำเนา)</span>':'');
+$('btnSave').disabled=m.canEdit===false;$('btnSaveNew').classList.remove('hide');
+}
+
+/* ===== ส่วนที่ G2: เข้าสู่ระบบ / แท็บ / รายการ / กิจกรรม / ผู้ใช้ ===== */
+function showLogin(m){
+TOKEN='';ME=null;try{sessionStorage.removeItem(TK)}catch(e){}
+$('appView').classList.add('hide');$('pwView').classList.add('hide');$('loginView').classList.remove('hide');
+$('lg_pass').value='';$('lg_msg').innerHTML=m?`<div class="warn" style="background:#f8d7da">${esc(m)}</div>`:'';
+}
+function doLogin(){
+const u=$('lg_user').value.trim(),p=$('lg_pass').value;
+if(!u||!p){$('lg_msg').innerHTML='<div class="warn" style="background:#f8d7da">กรุณากรอกชื่อผู้ใช้และรหัสผ่าน</div>';return}
+$('lg_msg').innerHTML='<div class="hint" style="text-align:center;margin-top:10px">กำลังตรวจสอบ...</div>';
+call('apiLogin',[u,p]).then(
+r=>{TOKEN=r.token;try{sessionStorage.setItem(TK,r.token)}catch(e){}enterApp(r.user)},
+e=>{let m=cleanErr(e.message);
+if(/Failed to fetch|NetworkError|Load failed/i.test(m))m='เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบ API_URL และการ Deploy ของ Apps Script';
+$('lg_msg').innerHTML=`<div class="warn" style="background:#f8d7da">${esc(m)}</div>`});
+}
+function enterApp(u){
+ME=u;$('loginView').classList.add('hide');$('appView').classList.remove('hide');
+$('meChip').innerHTML=`👤 ${esc(u.name||u.username)} · <b>${esc(u.roleTh)}</b>`;
+document.querySelectorAll('.admin-only').forEach(x=>x.classList.toggle('hide',u.role!=='admin'));
+showTab('plan');loadList();updateEditBanner();
+}
+function doLogout(){if(!confirm('ออกจากระบบ?'))return;api('apiLogout',[],()=>showLogin(''),()=>showLogin(''))}
+function showTab(t){
+if((t==='users'||t==='log')&&(!ME||ME.role!=='admin'))return;
+document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
+document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('on',x.id==='pane-'+t));
+if(t==='list')loadList();if(t==='log')loadLogs();if(t==='users')loadUsers();
+}
+function openPlan(id){$('plans').value=id;showTab('plan');doLoad();window.scrollTo(0,0)}
+function delPlan(id){$('plans').value=id;doDelete()}
+function renderPlans(){
+if(!ME)return;
+const q=$('q_plan').value.trim().toLowerCase(),mine=$('f_mine').checked,today=new Date().toISOString().slice(0,10);
+$('st_total').textContent=PLANS.length;
+$('st_mine').textContent=PLANS.filter(p=>p.owner===ME.username).length;
+$('st_up').textContent=PLANS.filter(p=>p.election&&p.election>=today).length;
+$('st_users').textContent=new Set(PLANS.map(p=>p.owner).filter(Boolean)).size;
+const l=PLANS.filter(p=>(!mine||p.owner===ME.username)&&(!q||(p.name+' '+p.caseType+' '+p.ownerName).toLowerCase().includes(q)));
+$('tbl_plans').innerHTML='<tr><th>#</th><th>หน่วยงาน</th><th>กรณี</th><th>วันเลือกตั้ง</th><th>ผู้บันทึก</th><th>แก้ไขล่าสุด</th><th>จัดการ</th></tr>'+
+(l.length?l.map((p,i)=>`<tr><td>${i+1}</td><td><b>${esc(p.name)}</b></td><td>${esc(p.caseType)}</td>
+<td style="white-space:nowrap">${p.election?fmt(p.election):'-'}${p.election&&p.election>=today?' <span class="badge b-add">กำลังจะถึง</span>':''}</td>
+<td>${esc(p.ownerName||'-')}</td><td>${esc(p.editorName||'-')}<div class="hint">${dt(p.updated)}</div></td>
+<td style="white-space:nowrap"><button class="sm" onclick="openPlan('${esc(p.id)}')">เปิด</button>${p.canDelete?`<button class="sm r" onclick="delPlan('${esc(p.id)}')">ลบ</button>`:''}</td></tr>`).join('')
+:'<tr><td colspan="7" class="empty">ไม่พบรายการ</td></tr>');
+}
+function actCls(a){return /ไม่สำเร็จ/.test(a)?'b-fail':/ลบ/.test(a)?'b-del':/แก้ไข|เปลี่ยน/.test(a)?'b-edit':/เพิ่ม/.test(a)?'b-add':/เปิดดู/.test(a)?'b-view':/ออกจาก/.test(a)?'b-out':/เข้าสู่/.test(a)?'b-in':''}
+function loadLogs(){api('apiListLogs',[],l=>{LOGS=l;
+const cur=$('f_act').value,acts=[...new Set(l.map(x=>x.action))];
+$('f_act').innerHTML='<option value="">ทุกการดำเนินการ</option>'+acts.map(a=>`<option${a===cur?' selected':''}>${esc(a)}</option>`).join('');
+renderLogs()})}
+function renderLogs(){
+const q=$('q_log').value.trim().toLowerCase(),fa=$('f_act').value;
+const l=LOGS.filter(x=>(!fa||x.action===fa)&&(!q||(x.username+' '+x.name+' '+x.detail).toLowerCase().includes(q)));
+$('tbl_log').innerHTML='<tr><th>เวลา</th><th>ผู้ใช้</th><th>บทบาท</th><th>การดำเนินการ</th><th>รายละเอียด</th></tr>'+
+(l.length?l.map(x=>`<tr><td style="white-space:nowrap">${esc(fmtTs(x.time))}</td><td><b>${esc(x.name)}</b><div class="hint">${esc(x.username)}</div></td>
+<td>${esc(x.role)}</td><td><span class="badge ${actCls(x.action)}">${esc(x.action)}</span></td><td>${esc(x.detail)}</td></tr>`).join('')
+:'<tr><td colspan="5" class="empty">ยังไม่มีบันทึกกิจกรรม</td></tr>');
+}
+function loadUsers(){api('apiListUsers',[],l=>{USERS=l;renderUsers()})}
+function renderUsers(){
+$('tbl_users').innerHTML='<tr><th>ชื่อผู้ใช้</th><th>ชื่อ-สกุล</th><th>บทบาท</th><th>สถานะ</th><th>เข้าระบบล่าสุด</th><th>จัดการ</th></tr>'+
+USERS.map(u=>`<tr><td><b>${esc(u.username)}</b></td><td>${esc(u.name)}</td>
+<td><span class="badge ${u.role==='admin'?'b-admin':'b-user'}">${u.role==='admin'?'ผู้ดูแลระบบ':'ผู้ใช้งาน'}</span></td>
+<td><span class="badge ${u.status==='active'?'b-in':'b-off'}">${u.status==='active'?'ใช้งาน':'ระงับ'}</span></td>
+<td>${esc(fmtTs(u.lastLogin))}</td>
+<td style="white-space:nowrap"><button class="sm" onclick="editUser('${esc(u.username)}')">แก้ไข</button>${u.username!==ME.username?`<button class="sm r" onclick="delUser('${esc(u.username)}')">ลบ</button>`:''}</td></tr>`).join('');
+}
+function editUser(un){
+const u=USERS.find(x=>x.username===un);if(!u)return;
+$('u_mode').value='edit';$('u_username').value=u.username;$('u_username').disabled=true;$('u_name').value=u.name;
+$('u_role').value=u.role;$('u_status').value=u.status;$('u_password').value='';
+$('u_title').textContent='✏️ แก้ไขผู้ใช้: '+u.username;$('u_pwhint').textContent='เว้นว่างหากไม่ต้องการรีเซ็ตรหัสผ่าน';window.scrollTo(0,0);
+}
+function clearUser(){
+$('u_mode').value='new';['u_username','u_name','u_password'].forEach(k=>$(k).value='');$('u_username').disabled=false;
+$('u_role').value='user';$('u_status').value='active';$('u_title').textContent='➕ เพิ่มผู้ใช้ใหม่';$('u_pwhint').textContent='อย่างน้อย 6 ตัวอักษร';
+}
+function saveUser(){
+const o={isNew:$('u_mode').value!=='edit',username:$('u_username').value.trim(),name:$('u_name').value.trim(),
+role:$('u_role').value,status:$('u_status').value,password:$('u_password').value};
+api('apiSaveUser',[o],()=>{toast('บันทึกผู้ใช้แล้ว');clearUser();loadUsers()},e=>toast(e.message,true));
+}
+function delUser(un){if(!confirm('ลบผู้ใช้ '+un+' ?'))return;api('apiDeleteUser',[un],()=>{toast('ลบผู้ใช้แล้ว');loadUsers()},e=>toast(e.message,true))}
+function openPw(){['pw_old','pw_new','pw_new2'].forEach(k=>$(k).value='');$('pw_msg').innerHTML='';$('pwView').classList.remove('hide')}
+function closePw(){$('pwView').classList.add('hide')}
+function savePw(){
+const a=$('pw_old').value,b=$('pw_new').value,c=$('pw_new2').value;
+const err=m=>$('pw_msg').innerHTML=`<div class="warn" style="background:#f8d7da">${esc(m)}</div>`;
+if(!a||!b)return err('กรุณากรอกให้ครบ');if(b.length<6)return err('รหัสผ่านใหม่ต้องยาวอย่างน้อย 6 ตัวอักษร');if(b!==c)return err('ยืนยันรหัสผ่านไม่ตรงกัน');
+api('apiChangePassword',[a,b],()=>{closePw();toast('เปลี่ยนรหัสผ่านเรียบร้อย')},e=>err(e.message));
+}
+
+/* ===== ส่วนที่ H: สร้างรายงาน (ตารางสรุป + ปฏิทินรายสัปดาห์) ===== */
+const ORG_NAME='สำนักงานคณะกรรมการการเลือกตั้งประจำจังหวัดกำแพงเพชร';
+
+function rptHead(l2,l3,l4){
+  return `<div class="rpt-head">
+    <img src="${esc(LOGO_URL)}" alt="" onerror="this.style.visibility='hidden'">
+    <div class="org">
+      <div class="o1">${ORG_NAME}</div>
+      <div class="rpt-title">${l2}</div>
+      <div class="rpt-sub">${l3}</div>
+      <div class="rpt-sub">${l4}</div>
+    </div>
+    <div class="sp"></div>
+  </div>`;
+}
+
+function pageWrap(cls,head,body){
+  return `<section class="${cls}"><table class="pgwrap">
+    <thead><tr><td>${head}</td></tr></thead>
+    <tbody><tr><td>${body}</td></tr></tbody>
+  </table></section>`;
+}
+
+function render(inp,res){
+  const E=res.election, items=res.items;
+  const first=items[0].start, last=items[items.length-1].end;
+  const dayName=DL[P(E).getUTCDay()];
+  const line2='แผนการจัดการเลือกตั้ง';
+  const line3=esc(`${inp.name||''} ${inp.caseType||''}`.trim());
+  const line4=`จังหวัดกำแพงเพชร (เลือกตั้งวัน${dayName}ที่ ${fmt(E)})`;
+
+  const fmtRange=(s,e)=>{
+    if(s===e)return fmt(s);
+    const a=s.split('-').map(Number),b=e.split('-').map(Number);
+    return (a[0]===b[0]&&a[1]===b[1])
+      ?a[2]+' - '+b[2]+' '+ML[a[1]-1]+' '+(a[0]+543)
+      :fmt(s)+' - '+fmt(e);
+  };
+  let p1='<table class="sum"><thead><tr><th style="width:18%">วันเดือนปี</th><th>การดำเนินการ</th><th style="width:9%">หมายเหตุ</th></tr></thead><tbody>';
+  let curMonth='';
+  items.forEach(it=>{
+    const mk=it.start.slice(0,7);
+    if(mk!==curMonth){
+      curMonth=mk;
+      const a=it.start.split('-').map(Number);
+      p1+=`<tr class="mo"><td colspan="3">${ML[a[1]-1]} ${a[0]+543}</td></tr>`;
+    }
+    const rng=it.end!==it.start;
+    const note=rng?(diff(it.end,it.start)+1)+' วัน':'';
+    const isEl=it.key==='election';
+    const lbl=isEl?'<b>'+it.label+'</b>':it.label;
+    p1+=`<tr${isEl?' class="el"':''}><td style="text-align:center">${fmtRange(it.start,it.end)}</td><td>${lbl}</td><td style="text-align:center">${note}</td></tr>`;
+  });
+  p1+='</tbody></table>';
+
+  let p2='';
+  const N=28, total=diff(last,first)+1;
+  for(let c=0;c<total;c+=N){
+    const cs=A(first,c), ce=A(cs,N-1);
+    const days=[];for(let i=0;i<N;i++)days.push(c+i<total?A(cs,i):null);
+    const row=(lab,fn)=>`<tr><td class="lab">${lab}</td>${days.map(d=>d?fn(d):'<td class="nb"></td>').join('')}</tr>`;
+    const cls=d=>{const w=P(d).getUTCDay();return d===E?'el':(w===0||w===6?'we':'')};
+    p2+='<table class="cal">';
+    p2+=row('วันที่',d=>`<td class="${cls(d)}">${+d.slice(8)}</td>`);
+    p2+=row('เดือน',d=>`<td class="${cls(d)}">${MS[+d.slice(5,7)-1]}</td>`);
+    const sdv=(res.startDay==null?1:res.startDay);
+    p2+=row('นับแต่วันที่พ้นฯ',d=>`<td>${diff(d,inp.expiry)+sdv}</td>`);
+    p2+=row('นับจากวันเลือกตั้ง',d=>`<td class="${d===E?'el':''}">${Math.abs(diff(d,E))}</td>`);
+    items.forEach(it=>{
+      if(it.end<cs||it.start>ce)return;
+      const s=Math.max(0,diff(it.start,cs)), e=Math.min(N-1,diff(it.end,cs));
+      const lb=it.label+(it.end!==it.start?' ('+fmt(it.start,true)+' – '+fmt(it.end,true)+')':' ('+fmt(it.start,true)+')');
+      const emp=k=>k>0?`<td class="nb" colspan="${k}"></td>`:'';
+      const ev=`<td class="ev ${it.c}" colspan="${e-s+1}">${it.start===it.end?'▲':'<div class="rng"><span>◄</span><i></i><span>►</span></div>'}</td>`;
+      const rs=N-1-e;
+      p2+='<tr><td class="lab nb" style="background:none"></td>'+(rs>=s
+        ?emp(s)+ev+(rs?`<td class="txt" colspan="${rs}">${lb}</td>`:'')
+        :`<td class="txt r" colspan="${s}">${lb}</td>`+ev+emp(rs))+'</tr>';
+    });
+    p2+='</table>';
+  }
+
+  $('report').innerHTML =
+    pageWrap('portrait-section',  rptHead(line2,line3,line4), p1)
+  + pageWrap('landscape-section', rptHead(line2,line3,line4), p2);
+}
+
+/* ===== เริ่มต้นระบบ ===== */
+initDates();
+['expiry','manual'].forEach(f=>$('d_'+f).addEventListener('change',calcElectionPreview));
+$('caseType').addEventListener('change',calcElectionPreview);
+(function boot(){
+let t='';try{t=sessionStorage.getItem(TK)||''}catch(e){}
+if(!t){showLogin('');return}
+TOKEN=t;api('apiWhoAmI',[],u=>enterApp(u),()=>showLogin(''));
+})();
+</script>
+</body>
+</html>
