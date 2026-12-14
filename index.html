@@ -178,8 +178,11 @@ table.cal td.nb{border:0}
   .card{box-shadow:none!important;padding:0!important;margin:0!important;border:0!important}
   #pane-plan.on{display:block!important}
   .only-print{display:block!important}
-  #dashReport table.lst{font-size:11px}
-  #dashReport table.lst th,#dashReport table.lst td{border:1px solid #666;padding:3px 5px}
+  #dashReport table.lst{font-size:10.5px;width:100%;table-layout:auto}
+  #dashReport table.lst th,#dashReport table.lst td{border:1px solid #666;padding:3px 4px;white-space:nowrap!important;vertical-align:top}
+  #dashReport table.lst td.wr{white-space:normal!important;min-width:0;width:auto}
+  #dashReport .tw{overflow:visible!important}
+  #dashReport .two{grid-template-columns:1fr 1fr!important}
   #dashReport table.lst tr{break-inside:avoid;page-break-inside:avoid}
   #dashReport .stat{border:1px solid #666;box-shadow:none}
   #dashReport .dsec{break-inside:avoid;page-break-inside:avoid}
